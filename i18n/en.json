@@ -1,8 +1,8 @@
 {
     "@metadata": {
         "authors": [
-        	"CREDIT YOURSELF ALWAYS"
+        	"alex4401"
         ]
     },
-    "extwggtemplate-desc": "wiki.gg extension template"
+    "extupdatedaily-desc": "Provides a magic word (<code>__UPDATEDAILY__</code>) to shorten parser cache duration to 24 hours."
 }

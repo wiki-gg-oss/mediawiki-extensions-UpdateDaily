@@ -1,14 +1,14 @@
 {
-	"name": "Extension Template",
+	"name": "UpdateDaily",
 	"version": "1.0.0",
 	"author": [
-		"wiki.gg development",
-		"CREDIT YOURSELF HERE"
+		"wiki.gg development team",
+		"alex4401 <alex@wiki.gg>"
 	],
 	"url": "https://wiki.gg",
-	"descriptionmsg": "extwggtemplate-desc",
+	"descriptionmsg": "extupdatedaily-desc",
 	"license-name": "Proprietary",
-	"type": "other",
+	"type": "parserhook",
 	"requires": {
 		"MediaWiki": ">= 1.43.0",
 		"platform": {
@@ -16,14 +16,14 @@
 		}
 	},
 	"MessagesDirs": {
-		"ExtensionTemplate": [
+		"UpdateDaily": [
 			"i18n"
 		]
 	},
 	"AutoloadNamespaces": {
-		"MediaWiki\\Extension\\ExtensionTemplate\\": "src/"
+		"MediaWiki\\Extension\\UpdateDaily\\": "src/"
 	},
-	"config_prefix": "wgExtensionTemplate",
+	"config_prefix": "wgUpdateDaily",
 	"config": {},
 	"manifest_version": 2
 }
