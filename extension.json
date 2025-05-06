@@ -21,14 +21,17 @@
 		]
 	},
 	"ExtensionMessagesFiles": {
-		"UpdateDailyMagic": "UpdateDaily.i18n.magic.php"
+		"UpdateDailyMagic": "NoTitle.i18n.magic.php"
 	},
 	"AutoloadNamespaces": {
 		"MediaWiki\\Extension\\UpdateDaily\\": "src/"
 	},
 	"HookHandlers": {
 		"main": {
-			"class": "MediaWiki\\Extension\\UpdateDaily\\Handler"
+			"class": "MediaWiki\\Extension\\UpdateDaily\\Handler",
+			"services": [
+				"MainConfig"
+			]
 		}
 	},
 	"Hooks": {
@@ -36,6 +39,10 @@
 		"OutputPageParserOutput": "main"
 	},
 	"config_prefix": "wgUpdateDaily",
-	"config": {},
+	"config": {
+		"AllowOnlyMainPages": {
+			"value": true
+		}
+	},
 	"manifest_version": 2
 }

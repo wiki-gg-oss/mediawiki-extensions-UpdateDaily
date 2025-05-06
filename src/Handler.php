@@ -2,6 +2,7 @@
 namespace MediaWiki\Extension\UpdateDaily;
 
 use DateTime;
+use MediaWiki\Config\Config;
 use MediaWiki\Output\OutputPage;
 use MediaWiki\Parser\ParserOutput;
 use MediaWiki\Utils\MWTimestamp;
@@ -10,6 +11,9 @@ class Handler implements
 	\MediaWiki\Hook\GetDoubleUnderscoreIDsHook,
 	\MediaWiki\Output\Hook\OutputPageParserOutputHook
 {
+	public function __construct(
+		private readonly Config $config
+	) { }
 
 	/**
 	 * @param array &$doubleUnderscoreIDs
@@ -24,6 +28,14 @@ class Handler implements
 	 */
 	public function onOutputPageParserOutput( $out, $pOut ): void {
 		if ( $pOut->getPageProperty( 'updatedaily' ) !== null ) {
+			if ( !$out->getTitle() ) {
+				return;
+			}
+
+			if ( $this->config->get( 'UpdateDailyAllowOnlyMainPages' ) && !$out->getTitle()->isMainPage() ) {
+				return;
+			}
+
 			$minTtl = 15;
 			$staggerMax = 15;
 
