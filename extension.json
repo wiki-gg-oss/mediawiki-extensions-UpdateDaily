@@ -20,8 +20,20 @@
 			"i18n"
 		]
 	},
+	"ExtensionMessagesFiles": {
+		"UpdateDailyMagic": "UpdateDaily.i18n.magic.php"
+	},
 	"AutoloadNamespaces": {
 		"MediaWiki\\Extension\\UpdateDaily\\": "src/"
+	},
+	"HookHandlers": {
+		"main": {
+			"class": "MediaWiki\\Extension\\UpdateDaily\\Handler"
+		}
+	},
+	"Hooks": {
+		"GetDoubleUnderscoreIDs": "main",
+		"OutputPageParserOutput": "main"
 	},
 	"config_prefix": "wgUpdateDaily",
 	"config": {},
