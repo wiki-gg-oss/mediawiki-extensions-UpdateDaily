@@ -21,7 +21,7 @@
 		]
 	},
 	"ExtensionMessagesFiles": {
-		"UpdateDailyMagic": "NoTitle.i18n.magic.php"
+		"UpdateDailyMagic": "UpdateDaily.i18n.magic.php"
 	},
 	"AutoloadNamespaces": {
 		"MediaWiki\\Extension\\UpdateDaily\\": "src/"
