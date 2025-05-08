@@ -4,5 +4,5 @@
         	"alex4401"
         ]
     },
-    "extupdatedaily-desc": "Provides a magic word (<code>__UPDATEDAILY__</code>) to shorten parser cache duration to 24 hours."
+    "extupdatedaily-desc": "Provides a behaviour-switching magic word (<code><nowiki>__UPDATEDAILY__</nowiki></code>) to shorten parser cache duration to 24 hours."
 }
