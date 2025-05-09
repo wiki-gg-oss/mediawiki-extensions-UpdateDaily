@@ -3,9 +3,7 @@ namespace MediaWiki\Extension\UpdateDaily;
 
 use DateTime;
 use MediaWiki\Config\Config;
-use MediaWiki\MainConfigNames;
-use MediaWiki\MediaWikiServices;
-use MediaWiki\Output\OutputPage;
+use MediaWiki\Page\PageReference;
 use MediaWiki\Parser\Parser;
 use MediaWiki\Parser\ParserOutput;
 use MediaWiki\Parser\StripState;
@@ -14,44 +12,59 @@ use MediaWiki\Utils\MWTimestamp;
 
 class Handler implements
 	\MediaWiki\Hook\GetDoubleUnderscoreIDsHook,
-	\MediaWiki\Hook\ParserAfterParseHook
+	\MediaWiki\Hook\ParserAfterParseHook,
+	\MediaWiki\Output\Hook\OutputPageParserOutputHook
 {
 	public function __construct(
 		private readonly Config $config
 	) { }
 
 	/**
-	 * @param array &$doubleUnderscoreIDs
+	 * @inheritDoc
 	 */
 	public function onGetDoubleUnderscoreIDs( &$doubleUnderscoreIDs ) {
 		$doubleUnderscoreIDs[] = 'updatedaily';
 	}
 
 	/**
-	 * @param Parser $parser
-	 * @param string &$text Text being parsed
-	 * @param StripState $stripState StripState used
-	 * @return bool|void True or no return value to continue or false to abort
+	 * @inheritDoc
 	 */
 	public function onParserAfterParse( $parser, &$text, $stripState ) {
-		$pOut = $parser->getOutput();
-		if ( !$parser->getPage() || $pOut->getPageProperty( 'updatedaily' ) === null ) {
-			return;
-		}
-
-		$title = Title::castFromPageReference( $parser->getPage() );
-		if ( $this->config->get( 'UpdateDailyAllowOnlyMainPages' ) && !$title->isMainPage() ) {
-			return;
-		}
-
-		$this->setCacheTtl( $parser, 'next day midnight' );
+		$this->tryApplyUpdateDaily( $parser->getPage(), $parser->getOutput(), $parser->getOptions()->getTimestamp() );
 	}
 
-	private function setCacheTtl( Parser $parser, string $dateModifier ): void {
+	/**
+	 * @inheritDoc
+	 */
+	public function onOutputPageParserOutput( $outputPage, $parserOutput ): void {
+		$ttl = $this->tryApplyUpdateDaily(
+			$outputPage->getTitle(),
+			$parserOutput,
+			wfTimestampNow()
+		);
+		if ( $ttl !== false ) {
+			$outputPage->lowerCdnMaxage( $ttl );
+		}
+	}
+
+	private function tryApplyUpdateDaily( ?PageReference $page, ParserOutput $pOut, string $parserTimestamp ): int|false {
+		if ( !$page || $pOut->getPageProperty( 'updatedaily' ) === null ) {
+			return false;
+		}
+
+		$title = Title::castFromPageReference( $page );
+		if ( $this->config->get( 'UpdateDailyAllowOnlyMainPages' ) && !$title->isMainPage() ) {
+			return false;
+		}
+
+		return $this->setParserOutputTtl( $pOut, $parserTimestamp, 'next day midnight' );
+	}
+
+	private function setParserOutputTtl( ParserOutput $pOut, string $parserTimestamp, string $dateModifier ): int {
 		$minTtl = 15;
 		$staggerMax = 15;
 
-		$tsNow = MWTimestamp::getLocalInstance( $parser->getOptions()->getTimestamp() );
+		$tsNow = MWTimestamp::getLocalInstance( $parserTimestamp );
 		$tsNowUnix = (int)$tsNow->getTimestamp( TS_UNIX );
 	
 		$ttlDate = new DateTime( "@$tsNowUnix" );
@@ -63,6 +76,7 @@ class Handler implements
 		// Fudge the TTL a little to reduce likelihood of multiple pages being re-rendered at the same time
 		$ttl += ( $tsNowUnix % $staggerMax );
 	
-		$parser->getOutput()->updateCacheExpiry( $ttl );
+		$pOut->updateCacheExpiry( $ttl );
+		return $ttl;
 	}
 }

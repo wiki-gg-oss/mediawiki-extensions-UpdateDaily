@@ -36,7 +36,8 @@
 	},
 	"Hooks": {
 		"GetDoubleUnderscoreIDs": "main",
-		"ParserAfterParse": "main"
+		"ParserAfterParse": "main",
+		"OutputPageParserOutput": "main"
 	},
 	"config_prefix": "wgUpdateDaily",
 	"config": {
