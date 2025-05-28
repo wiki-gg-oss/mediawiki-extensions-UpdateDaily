@@ -40,6 +40,7 @@ class Handler implements
 		$ttl = $this->tryApplyUpdateDaily( $outputPage->getTitle(), $parserOutput );
 		if ( $ttl !== false ) {
 			$outputPage->lowerCdnMaxage( $ttl );
+			$outputPage->setLastModified( 'invalid to avoid reflection' );
 		}
 	}
 
