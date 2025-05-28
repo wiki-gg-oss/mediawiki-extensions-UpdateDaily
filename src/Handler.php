@@ -30,24 +30,20 @@ class Handler implements
 	 * @inheritDoc
 	 */
 	public function onParserAfterParse( $parser, &$text, $stripState ) {
-		$this->tryApplyUpdateDaily( $parser->getPage(), $parser->getOutput(), $parser->getOptions()->getTimestamp() );
+		$this->tryApplyUpdateDaily( $parser->getPage(), $parser->getOutput() );
 	}
 
 	/**
 	 * @inheritDoc
 	 */
 	public function onOutputPageParserOutput( $outputPage, $parserOutput ): void {
-		$ttl = $this->tryApplyUpdateDaily(
-			$outputPage->getTitle(),
-			$parserOutput,
-			wfTimestampNow()
-		);
+		$ttl = $this->tryApplyUpdateDaily( $outputPage->getTitle(), $parserOutput );
 		if ( $ttl !== false ) {
 			$outputPage->lowerCdnMaxage( $ttl );
 		}
 	}
 
-	private function tryApplyUpdateDaily( ?PageReference $page, ParserOutput $pOut, string $parserTimestamp ): int|false {
+	private function tryApplyUpdateDaily( ?PageReference $page, ParserOutput $pOut ): int|false {
 		if ( !$page || $pOut->getPageProperty( 'updatedaily' ) === null ) {
 			return false;
 		}
@@ -57,14 +53,14 @@ class Handler implements
 			return false;
 		}
 
-		return $this->setParserOutputTtl( $pOut, $parserTimestamp, 'next day midnight' );
+		return $this->setParserOutputTtl( $pOut, 'next day midnight' );
 	}
 
-	private function setParserOutputTtl( ParserOutput $pOut, string $parserTimestamp, string $dateModifier ): int {
+	private function setParserOutputTtl( ParserOutput $pOut, string $dateModifier ): int {
 		$minTtl = 15;
 		$staggerMax = 15;
 
-		$tsNow = MWTimestamp::getLocalInstance( $parserTimestamp );
+		$tsNow = MWTimestamp::getLocalInstance( false );
 		$tsNowUnix = (int)$tsNow->getTimestamp( TS_UNIX );
 	
 		$ttlDate = new DateTime( "@$tsNowUnix" );
